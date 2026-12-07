@@ -1,0 +1,8 @@
+CREATE TABLE pantry_items (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 9999),
+  date_day INTEGER
+);
+
+PRAGMA user_version = 1;
