@@ -87,7 +87,8 @@ void main() {
     repository.readFailed = false;
     await select(tester, 'Try again');
     expect(find.text('Your inventory is empty'), findsOneWidget);
-    await select(tester, 'Settings');
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
     await select(tester, 'Dark');
     await select(tester, 'Türkçe');
     final title = find.text('Ayarlar');

@@ -6,24 +6,71 @@ Track what is in your pantry, fridge, and freezer. Pantry Watch puts the earlies
 
 ## Screenshots
 
-| Inventory | Item details |
-| --- | --- |
-| <img src="docs/screenshots/inventory.png" alt="Inventory showing dated and undated stock, date filters, and search" width="300"> | <img src="docs/screenshots/item-details.png" alt="An item showing location, remaining quantity, package date, and the Use one action" width="300"> |
+Light theme, English:
+
+| Inventory | Item details | Add item | Settings |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/inventory.png" alt="Inventory with stock summary, search, date filters, and item cards" width="200"> | <img src="docs/screenshots/item-details.png" alt="Item details with location, remaining quantity, package date, and actions" width="200"> | <img src="docs/screenshots/add-item.png" alt="Add item form grouped into item and storage sections" width="200"> | <img src="docs/screenshots/settings.png" alt="Settings with appearance, language, and privacy note" width="200"> |
+
+Dark theme, English:
+
+| Inventory | Item details | Add item | Settings |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/inventory-dark.png" alt="Inventory with stock summary, search, date filters, and item cards" width="200"> | <img src="docs/screenshots/item-details-dark.png" alt="Item details with location, remaining quantity, package date, and actions" width="200"> | <img src="docs/screenshots/add-item-dark.png" alt="Add item form grouped into item and storage sections" width="200"> | <img src="docs/screenshots/settings-dark.png" alt="Settings with appearance, language, and privacy note" width="200"> |
+
+Light theme, Turkish:
+
+| Stok | Ürün bilgileri | Ürün ekle | Ayarlar |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/tr-inventory.png" alt="Inventory with stock summary, search, date filters, and item cards" width="200"> | <img src="docs/screenshots/tr-item-details.png" alt="Item details with location, remaining quantity, package date, and actions" width="200"> | <img src="docs/screenshots/tr-add-item.png" alt="Add item form grouped into item and storage sections" width="200"> | <img src="docs/screenshots/tr-settings.png" alt="Settings with appearance, language, and privacy note" width="200"> |
+
+Dark theme, Turkish:
+
+| Stok | Ürün bilgileri | Ürün ekle | Ayarlar |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/tr-inventory-dark.png" alt="Inventory with stock summary, search, date filters, and item cards" width="200"> | <img src="docs/screenshots/tr-item-details-dark.png" alt="Item details with location, remaining quantity, package date, and actions" width="200"> | <img src="docs/screenshots/tr-add-item-dark.png" alt="Add item form grouped into item and storage sections" width="200"> | <img src="docs/screenshots/tr-settings-dark.png" alt="Settings with appearance, language, and privacy note" width="200"> |
 
 ## Features
 
 - Add and edit a stock entry with its quantity, storage location, and optional package date.
 - Search by name and filter stock by dates that have passed, dates within seven days, or entries without a date. The seven-day window includes today.
 - Use one unit at a time. The last unit removes the entry. Remove the remaining stock explicitly with confirmation.
+- See item, unit, use-soon, and overdue counts in the inventory header.
+- Spot storage location and date status at a glance from colored icons, status pills, and a status stripe on every card.
 - Switch between English and Türkçe, and between Light, Dark, and System appearance.
 
 The date badges compare calendar dates entered by the user.
+
+## Design and theming
+
+The interface uses Material 3 with a fresh teal and herb-green palette defined in `lib/core/theme.dart`. One `pantryTheme(Brightness)` function builds both the light and dark themes, so buttons, cards, inputs, chips, segmented buttons, dialogs, and the date picker share the same rounded shapes and colors.
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| Primary | `#0F766E` | `#5EEAD4` | Buttons, selection, focus |
+| Hero gradient | `#0F766E` → `#4D7C0F` | `#115E59` → `#3F6212` | Inventory header and logo |
+| Fresh | `#15803D` | `#4ADE80` | Upcoming dates |
+| Use soon | `#B45309` | `#FBBF24` | Dates within seven days |
+| Overdue | `#DC2626` | `#F87171` | Dates that have passed |
+| Pantry / Fridge / Freezer | `#C2410C` / `#0369A1` / `#4F46E5` | `#FDBA74` / `#7DD3FC` / `#A5B4FC` | Location icons |
+
+Status and location colors live in the `PantryPalette` theme extension, read with `context.palette`. Shared building blocks such as `PantryLogo`, `SectionCard`, `LocationAvatar`, `DateBadge`, `EmptyState`, and `StatusMessage` are in `lib/features/pantry/presentation/pantry_widgets.dart`. Layouts stay readable from narrow phones to tablets: stock cards switch to two columns at 720 logical pixels and the summary tiles to four columns at 520.
+
+## Localization
+
+The app ships with English and Turkish. Strings live in ARB files under `lib/l10n/`, with `app_en.arb` as the template, and `flutter gen-l10n` generates `AppLocalizations`. Dates are formatted for the active locale through `flutter_localizations`. The language is chosen in Settings and saved with the appearance.
+
+To add a language, for example German:
+
+1. Copy `lib/l10n/app_en.arb` to `lib/l10n/app_de.arb`, set `"@@locale": "de"`, and translate the values. Keep the ICU plural syntax in `unitCount`.
+2. Run `flutter gen-l10n`.
+3. Accept the new code in `PantryPreferences.load` and `setLanguage` in `lib/core/preferences.dart`, add a name string such as `german` to the ARB files, and add a row to the language list in `lib/features/pantry/presentation/settings_page.dart`.
 
 ## Technology choices
 
 | Technology | Reason |
 | --- | --- |
-| Flutter and Material 3 | Provide responsive phone and tablet layouts with labeled controls and text status badges. |
+| Flutter and Material 3 | Provide responsive phone and tablet layouts, a shared light and dark theme, labeled controls, and text status badges. |
 | Drift and SQLite | Generate typed row and query APIs. Watch sorted inventory without manual refreshes and run stock changes in transactions. |
 | Riverpod | Inject the repository and clock, expose the Drift stream to the interface, and keep date status and preferences reactive. |
 | go_router | Defines inventory, add, detail, edit, and Settings routes. |

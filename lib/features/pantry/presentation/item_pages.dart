@@ -19,15 +19,20 @@ class ItemRoute extends ConsumerWidget {
         .watch(inventoryProvider)
         .when(
           loading: () => PantryPage(
-            title: title,
+            title: Text(title),
             children: const [LinearProgressIndicator()],
           ),
-          error: (_, _) =>
-              PantryPage(title: title, children: const [PantryReadError()]),
+          error: (_, _) => PantryPage(
+            title: Text(title),
+            children: const [PantryReadError()],
+          ),
           data: (items) {
             final item = items.where((entry) => entry.id == id).firstOrNull;
             if (item == null) {
-              return PantryPage(title: title, children: const [MissingItem()]);
+              return PantryPage(
+                title: Text(title),
+                children: const [MissingItem()],
+              );
             }
             return editing ? ItemForm(original: item) : _ItemDetail(item: item);
           },
@@ -112,8 +117,9 @@ class _ItemFormState extends ConsumerState<ItemForm> {
   @override
   Widget build(BuildContext context) {
     final s = context.strings;
+    final day = _day;
     return PantryPage(
-      title: _original == null ? s.add : s.edit,
+      title: Text(_original == null ? s.add : s.edit),
       maxWidth: 620,
       children: [
         Form(
@@ -121,79 +127,142 @@ class _ItemFormState extends ConsumerState<ItemForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                controller: _name,
-                enabled: !_saving,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: s.name),
-                validator: (text) =>
-                    PantryDraft.validName(text ?? '') ? null : s.nameError,
-              ),
-              const SizedBox(height: 15),
-              TextFormField(
-                controller: _quantity,
-                enabled: !_saving,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: s.quantity),
-                validator: (text) =>
-                    PantryDraft.parseQuantity(text ?? '') == null
-                    ? s.quantityError
-                    : null,
-              ),
-              const SizedBox(height: 15),
-              DropdownButtonFormField<StorageLocation>(
-                initialValue: _location,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: s.location),
-                items: [
-                  for (final location in StorageLocation.values)
-                    DropdownMenuItem(
-                      value: location,
-                      child: Text(locationLabel(s, location)),
-                    ),
-                ],
-                onChanged: _saving
-                    ? null
-                    : (value) {
-                        if (value != null) setState(() => _location = value);
-                      },
-              ),
-              const SizedBox(height: 15),
-              InputDecorator(
-                decoration: InputDecoration(labelText: s.packageDate),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+              SectionCard(
+                icon: Icons.shopping_basket_outlined,
+                title: s.sectionItem,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextButton.icon(
-                      onPressed: _saving ? null : _pickDate,
-                      icon: const Icon(Icons.calendar_today_outlined),
-                      label: Text(
-                        _day == null
-                            ? s.chooseDate
-                            : MaterialLocalizations.of(context)
-                                  .formatShortDate(dateFromDay(_day!)),
+                    TextFormField(
+                      controller: _name,
+                      enabled: !_saving,
+                      textInputAction: TextInputAction.next,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        labelText: s.name,
+                        prefixIcon: const Icon(Icons.label_outline_rounded),
                       ),
+                      validator: (text) => PantryDraft.validName(text ?? '')
+                          ? null
+                          : s.nameError,
                     ),
-                    if (_day != null)
-                      TextButton(
-                        onPressed: _saving
-                            ? null
-                            : () => setState(() => _day = null),
-                        child: Text(s.clearDate),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _quantity,
+                      enabled: !_saving,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: s.quantity,
+                        prefixIcon: const Icon(Icons.numbers_rounded),
                       ),
+                      validator: (text) =>
+                          PantryDraft.parseQuantity(text ?? '') == null
+                          ? s.quantityError
+                          : null,
+                    ),
                   ],
                 ),
               ),
-              if (_saving) const LinearProgressIndicator(),
+              const SizedBox(height: 14),
+              SectionCard(
+                icon: Icons.place_outlined,
+                title: s.sectionStorage,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DropdownButtonFormField<StorageLocation>(
+                      initialValue: _location,
+                      isExpanded: true,
+                      borderRadius: BorderRadius.circular(16),
+                      decoration: InputDecoration(
+                        labelText: s.location,
+                        prefixIcon: Icon(
+                          locationIcon(_location),
+                          color: locationColor(context, _location),
+                        ),
+                      ),
+                      items: [
+                        for (final location in StorageLocation.values)
+                          DropdownMenuItem(
+                            value: location,
+                            child: Text(locationLabel(s, location)),
+                          ),
+                      ],
+                      onChanged: _saving
+                          ? null
+                          : (value) {
+                              if (value != null) {
+                                setState(() => _location = value);
+                              }
+                            },
+                    ),
+                    const SizedBox(height: 14),
+                    InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: s.packageDate,
+                        prefixIcon: const Icon(Icons.event_outlined),
+                        contentPadding: const EdgeInsets.fromLTRB(
+                          12,
+                          10,
+                          8,
+                          10,
+                        ),
+                      ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          FilledButton.tonalIcon(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                            ),
+                            onPressed: _saving ? null : _pickDate,
+                            icon: const Icon(
+                              Icons.calendar_month_rounded,
+                              size: 18,
+                            ),
+                            label: Text(
+                              day == null
+                                  ? s.chooseDate
+                                  : MaterialLocalizations.of(context)
+                                        .formatShortDate(dateFromDay(day)),
+                            ),
+                          ),
+                          if (day != null)
+                            TextButton.icon(
+                              onPressed: _saving
+                                  ? null
+                                  : () => setState(() => _day = null),
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              label: Text(s.clearDate),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_saving) ...[
+                const SizedBox(height: 14),
+                const LinearProgressIndicator(),
+              ],
               if (_issue case final issue?) ...[
-                const SizedBox(height: 12),
-                Semantics(liveRegion: true, child: Text(issueLabel(s, issue))),
+                const SizedBox(height: 14),
+                StatusMessage(
+                  icon: Icons.error_outline_rounded,
+                  message: issueLabel(s, issue),
+                  error: true,
+                ),
               ],
               const SizedBox(height: 20),
-              FilledButton(
+              FilledButton.icon(
                 onPressed: _saving ? null : _save,
-                child: Text(s.save),
+                icon: const Icon(Icons.check_rounded),
+                label: Text(s.save),
               ),
             ],
           ),
@@ -244,6 +313,7 @@ class _ItemDetailState extends ConsumerState<_ItemDetail> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        icon: const Icon(Icons.delete_outline_rounded),
         title: Text(s.delete),
         content: Text(s.confirmDelete),
         actions: [
@@ -252,6 +322,11 @@ class _ItemDetailState extends ConsumerState<_ItemDetail> {
             child: Text(s.cancel),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+              minimumSize: const Size(0, 44),
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(s.remove),
           ),
@@ -280,57 +355,175 @@ class _ItemDetailState extends ConsumerState<_ItemDetail> {
     final s = context.strings;
     final item = widget.item;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final status = item.statusOn(ref.watch(todayProvider));
+    final accent = locationColor(context, item.location);
+    final date = item.dateDay;
     return PantryPage(
-      title: s.details,
+      title: Text(s.details),
       maxWidth: 620,
       children: [
-        Text(item.name, style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 8),
-        Text(
-          '${locationLabel(s, item.location)} · ${s.unitCount(item.quantity)}',
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 10,
-          runSpacing: 7,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            DateBadge(item.statusOn(ref.watch(todayProvider))),
-            if (item.dateDay case final day?)
-              Text(
-                MaterialLocalizations.of(context)
-                    .formatShortDate(dateFromDay(day)),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      accent.withValues(alpha: 0.20),
+                      accent.withValues(alpha: 0.04),
+                    ],
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    LocationAvatar(item.location, size: 64),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.name, style: theme.textTheme.headlineSmall),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${locationLabel(s, item.location)} · ${s.unitCount(item.quantity)}',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          DateBadge(status),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-          ],
+              const Divider(),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _Fact(
+                        icon: Icons.layers_outlined,
+                        label: s.remaining,
+                        value: '${item.quantity}',
+                      ),
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: _Fact(
+                        icon: Icons.event_outlined,
+                        label: s.dateLabel,
+                        value: date == null
+                            ? s.notSet
+                            : MaterialLocalizations.of(context)
+                                  .formatShortDate(dateFromDay(date)),
+                        color: statusColor(context, status),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 22),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        const SizedBox(height: 18),
+        FilledButton.icon(
+          onPressed: _busy ? null : _useOne,
+          icon: const Icon(Icons.remove_circle_outline_rounded),
+          label: Text(s.useOne),
+        ),
+        const SizedBox(height: 10),
+        Row(
           children: [
-            FilledButton.icon(
-              onPressed: _busy ? null : _useOne,
-              icon: const Icon(Icons.remove),
-              label: Text(s.useOne),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () => context.push('/item/${item.id}/edit'),
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(s.editAction),
+              ),
             ),
-            OutlinedButton(
-              onPressed: _busy
-                  ? null
-                  : () => context.push('/item/${item.id}/edit'),
-              child: Text(s.editAction),
-            ),
-            TextButton(
-              onPressed: _busy ? null : _remove,
-              child: Text(s.delete),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: colors.error,
+                  side: BorderSide(color: colors.error.withValues(alpha: 0.4)),
+                ),
+                onPressed: _busy ? null : _remove,
+                icon: const Icon(Icons.delete_outline_rounded),
+                label: Text(s.delete),
+              ),
             ),
           ],
         ),
         if (_issue case final issue?) ...[
-          const SizedBox(height: 12),
-          Semantics(liveRegion: true, child: Text(issueLabel(s, issue))),
+          const SizedBox(height: 14),
+          StatusMessage(
+            icon: Icons.error_outline_rounded,
+            message: issueLabel(s, issue),
+            error: true,
+          ),
         ],
       ],
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.color,
+  });
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: colors.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: color ?? colors.onSurface,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

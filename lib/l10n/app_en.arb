@@ -57,5 +57,18 @@
   "dark": "Dark",
   "english": "English",
   "turkish": "Türkçe",
-  "preferencesError": "The preference could not be saved."
+  "preferencesError": "The preference could not be saved.",
+  "statItems": "Items",
+  "statUnits": "Units",
+  "statSoon": "Use soon",
+  "statPast": "Overdue",
+  "remaining": "Remaining",
+  "dateLabel": "Package date",
+  "notSet": "Not set",
+  "sectionItem": "What is it?",
+  "sectionStorage": "Where and when",
+  "privacyTitle": "Stored on this device",
+  "privacyBody": "Your inventory lives in a local database. No account or internet connection is needed.",
+  "themeHelp": "Choose how Pantry Watch looks.",
+  "languageHelp": "Pick the language for menus and labels."
 }

@@ -50,5 +50,18 @@
   "dark": "Koyu",
   "english": "English",
   "turkish": "Türkçe",
-  "preferencesError": "Tercih kaydedilemedi."
+  "preferencesError": "Tercih kaydedilemedi.",
+  "statItems": "Ürün",
+  "statUnits": "Adet",
+  "statSoon": "Yakında",
+  "statPast": "Tarihi geçen",
+  "remaining": "Kalan",
+  "dateLabel": "Ambalaj tarihi",
+  "notSet": "Belirtilmedi",
+  "sectionItem": "Ürün nedir?",
+  "sectionStorage": "Nerede ve ne zaman",
+  "privacyTitle": "Bu cihazda saklanır",
+  "privacyBody": "Stokunuz yerel bir veritabanında tutulur. Hesap ya da internet bağlantısı gerekmez.",
+  "themeHelp": "Kiler Nöbeti'nin görünümünü seçin.",
+  "languageHelp": "Menüler ve etiketler için dili seçin."
 }
